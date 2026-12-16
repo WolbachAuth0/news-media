@@ -11,7 +11,7 @@ const route = useRoute()
     <UButton
       to="/"
       :variant="route.path === '/' ? 'solid' : 'ghost'"
-      color="neutral"
+      color="info"
       size="sm"
     >
       All
@@ -21,7 +21,7 @@ const route = useRoute()
       :key="category.id"
       :to="`/category/${category.slug}`"
       :variant="route.path === `/category/${category.slug}` ? 'solid' : 'ghost'"
-      color="neutral"
+      color="info"
       size="sm"
     >
       {{ category.name }}

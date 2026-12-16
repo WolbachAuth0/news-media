@@ -16,7 +16,10 @@ useSeoMeta({
 
 <template>
   <UContainer class="py-8">
-    <UPageHero :title="categoryName" />
+    <UPageHero
+      :title="categoryName"
+      :ui="{ title: 'text-info-500', description: 'text-info-500' }"
+    />
 
     <CategoryNav class="mb-6" />
 

@@ -21,20 +21,22 @@ useSeoMeta({
     v-if="article"
     class="py-8"
   >
-    <div class="mb-6 flex items-center gap-2 text-sm text-muted">
-      <span v-if="article.category">{{ article.category.name }}</span>
-      <span>·</span>
-      <time :datetime="article.published_at">
-        {{ new Date(article.published_at).toLocaleDateString() }}
-      </time>
-    </div>
+    <UCard>
+      <div class="mb-6 flex items-center gap-2 text-sm text-muted">
+        <span v-if="article.category">{{ article.category.name }}</span>
+        <span>·</span>
+        <time :datetime="article.published_at">
+          {{ new Date(article.published_at).toLocaleDateString() }}
+        </time>
+      </div>
 
-    <h1 class="mb-4 text-3xl font-bold tracking-tight text-highlighted">
-      {{ article.title }}
-    </h1>
+      <h1 class="mb-4 text-3xl font-bold tracking-tight text-highlighted">
+        {{ article.title }}
+      </h1>
 
-    <p class="text-lg text-muted">
-      {{ article.teaser }}
-    </p>
+      <p class="text-lg text-muted">
+        {{ article.teaser }}
+      </p>
+    </UCard>
   </UContainer>
 </template>
