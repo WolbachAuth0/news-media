@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "p=$(cat); prompt=$(printf '%s' \"$p\" | jq -r '.prompt // empty'); f=\"/Users/aaron.wolbach/Projects/demos/news-media/Requirements/prompts.md\"; cnt=$(grep -c '^[0-9]\\+\\. ' \"$f\" 2>/dev/null); cnt=${cnt:-0}; n=$((cnt+1)); printf '%s. [%s] %s\\n' \"$n\" \"$(date '+%Y-%m-%d %H:%M:%S')\" \"$prompt\" >> \"$f\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}

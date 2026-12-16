@@ -1,0 +1,9 @@
+# Prompt Log
+
+A record of every prompt the user has written in this project's Claude Code session(s).
+
+1. We're going to write a PRD.md file for a web application. Ask me questions about the app we're building and write teh PRD.md file as we go along. There is an example_prd.md file in the "Requirements" directory of this folder which was made for another application. Use the example_prd.md file as a template for the new PRD.md file. Later, we will use this file to actually build the application.
+2. This application is intended to demonstrate a website for an online magazine (e.g. Wired.com). Since the articles are for demonstration purposes only, it is sufficient to show Lorem Ipsum text. But each article should have a unique example title and a unique id. Users will navigate to the website and read articles. Users may view up to two articles before being required to login. The application should make use of Auth0's anonymous sessions and guest users. When the anonymous user (i.e. guest user) reads an article, the application should track which articles the user has accessed in the database. After the user has accessed TWO free articles, the user should be prompted to signup or login through Auth0 before accessing a third article.
+3. Change the name, "The Signal" to "The Signal0" to match with the Auth0 theme. Lock in the category names.
+4. Now build a plan for constructing this website with the requirements listed in the PRD.md file.
+5. Also create a "prompts.md" file in the requirements directory and record every prompt I write in that file.
