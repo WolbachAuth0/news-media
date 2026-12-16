@@ -13,3 +13,11 @@ export interface ArticleSummary {
   published_at: string
   category: Pick<Category, 'slug' | 'name'> | null
 }
+
+export interface ArticleDetail extends ArticleSummary {
+  body: string
+}
+
+export interface BookmarkedArticle extends ArticleSummary {
+  bookmarked_at: string
+}

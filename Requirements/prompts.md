@@ -21,3 +21,12 @@ A record of every prompt the user has written in this project's Claude Code sess
 17. [2026-12-16 15:33:13] Also update the colors of the category nav to info-500
 18. [2026-12-16 15:36:00] When I click on the article cards, it should navigate to the article page. It currently is not navigating. Please update that.
 19. [2026-12-16 16:29:34] The article page is hard to read against the background. wrap the article in a nuxtui card.
+20. [2026-12-16 17:10:52] make the application default theme to dark.
+21. [2026-12-16 17:54:34] now implement phase 6
+22. [2026-12-16 17:54:47] stop
+23. [2026-12-16 17:56:06] okay, continue with phase 6
+24. [2026-12-16 18:16:28] good job claude. now move on to phase 7.
+25. [2026-12-16 18:27:05] move on to phase 8.
+26. [2026-12-16 18:32:38] before we move on to phase 9, look for any outstanding issues I need to fix before moving on.
+27. [2026-12-16 18:42:09] we're going to defer these fixes until the polish phase (phase 11). But make a note now that we'll want to provide a consistent error handling fix during that phase.
+28. [2026-12-16 18:44:02] good job. Implement phase 9 now.

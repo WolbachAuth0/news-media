@@ -19,6 +19,13 @@ const user = useUser()
 
         <template v-if="user">
           <UButton
+            to="/bookmarks"
+            variant="ghost"
+            color="neutral"
+          >
+            Bookmarks
+          </UButton>
+          <UButton
             to="/profile"
             variant="ghost"
             color="neutral"

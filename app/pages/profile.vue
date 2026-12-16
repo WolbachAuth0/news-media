@@ -8,9 +8,11 @@ const requestFetch = useRequestFetch()
 
 const { data: apiResult, error } = await useAsyncData('profile-api-check', async () => {
   const { accessToken } = await requestFetch('/api/auth/token')
-  return await requestFetch('/api/me', {
-    headers: { authorization: `Bearer ${accessToken}` }
-  })
+  const [me, readingStatus] = await Promise.all([
+    requestFetch('/api/me', { headers: { authorization: `Bearer ${accessToken}` } }),
+    requestFetch<ReadingStatus>('/api/me/reading-status', { headers: { authorization: `Bearer ${accessToken}` } })
+  ])
+  return { ...me, readingStatus }
 })
 
 useSeoMeta({
@@ -44,6 +46,26 @@ useSeoMeta({
             class="text-error"
           >Failed: {{ error.message }}</span>
           <span v-else-if="apiResult">Verified sub: <code>{{ apiResult.sub }}</code></span>
+        </dd>
+
+        <dt class="text-muted">
+          Subscription
+        </dt>
+        <dd>
+          <UBadge
+            v-if="apiResult?.readingStatus.subscribed"
+            color="success"
+            variant="subtle"
+          >
+            Active
+          </UBadge>
+          <UBadge
+            v-else
+            color="neutral"
+            variant="subtle"
+          >
+            Not subscribed
+          </UBadge>
         </dd>
       </dl>
     </UPageCard>

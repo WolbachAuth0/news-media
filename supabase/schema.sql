@@ -134,12 +134,14 @@ begin
   if v_already_unlocked then
     select count(*) into v_count from article_reads where owner_sub = p_owner_sub;
     return query select true, true, v_count;
+    return;
   end if;
 
   select count(*) into v_count from article_reads where owner_sub = p_owner_sub;
 
   if v_count >= p_limit then
     return query select false, false, v_count;
+    return;
   end if;
 
   insert into article_reads (owner_sub, article_id) values (p_owner_sub, p_article_id);
