@@ -7,3 +7,4 @@ A record of every prompt the user has written in this project's Claude Code sess
 3. Change the name, "The Signal" to "The Signal0" to match with the Auth0 theme. Lock in the category names.
 4. Now build a plan for constructing this website with the requirements listed in the PRD.md file.
 5. Also create a "prompts.md" file in the requirements directory and record every prompt I write in that file.
+6. [2026-12-15 23:09:55] phase 2

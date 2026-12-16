@@ -2,7 +2,9 @@
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
-    '@nuxt/ui'
+    '@nuxt/ui',
+    '@pinia/nuxt',
+    '@auth0/auth0-nuxt'
   ],
 
   devtools: {
@@ -18,6 +20,21 @@ export default defineNuxtConfig({
         'no-conflicting-classes': 'error',
         'no-palette-colors': 'error'
       }
+    }
+  },
+
+  runtimeConfig: {
+    auth0: {
+      domain: '',
+      clientId: '',
+      clientSecret: '',
+      sessionSecret: '',
+      appBaseUrl: '',
+      audience: ''
+    },
+    supabase: {
+      url: '',
+      serviceRoleKey: ''
     }
   },
 

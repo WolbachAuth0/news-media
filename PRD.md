@@ -105,3 +105,44 @@ title, and a unique ID.
 
 ## 5. Phase Requirements
 *This section is appended to as each implementation phase begins. Each entry captures the concrete, testable requirements for that phase at the time it was implemented.*
+
+### Phase 1 — Project Scaffold (2026-12-15)
+**Goal:** Stand up a clean Nuxt 4 project skeleton with every required module registered and configured, so later phases have a working base to build on.
+
+**Requirements implemented:**
+1. Initialized a Nuxt 4 project (TypeScript strict mode, `app/` as `srcDir`) via `nuxi init --template ui`, using npm as the package manager.
+2. Installed and registered `@nuxt/eslint`, `@nuxt/ui`, `@pinia/nuxt`, and `@auth0/auth0-nuxt` as Nuxt modules; installed `pinia`, `zod`, `@supabase/supabase-js` as plain dependencies (used directly in server/composable code rather than as Nuxt modules).
+3. `nuxt.config.ts` registers all four modules and defines `runtimeConfig.auth0` (`domain`, `clientId`, `clientSecret`, `sessionSecret`, `appBaseUrl`, `audience`) and `runtimeConfig.supabase` (`url`, `serviceRoleKey`) — both server-only/private, overridable via `NUXT_AUTH0_*` / `NUXT_SUPABASE_*` env vars per Nuxt's standard convention.
+4. `.env.example` documents all 8 required env vars with placeholder values; a local-only `.env` (gitignored) holds working dev-mode placeholders so the server can boot before real Auth0/Supabase credentials exist (Phase 3/2 work).
+5. Base directories created: `app/components/`, `app/composables/`, `app/stores/`, `app/layouts/`, `server/api/`, `server/utils/` (empty, `.gitkeep`-marked placeholders for later phases).
+6. `app/app.vue` renders `<UApp><NuxtLayout><NuxtPage /></NuxtLayout></UApp>`; `app/layouts/default.vue` has a minimal header (brand wordmark + color-mode toggle), main slot, and footer.
+7. `npx nuxi typecheck` and `npx eslint . --fix` both run clean.
+8. `npx nuxi dev` boots and serves a placeholder "The Signal0" home page (verified via `curl` returning HTTP 200 with expected content).
+
+**Decisions made during this phase:**
+- Scaffolded from Nuxt UI's `ui` template (bundles Tailwind + `@nuxt/ui` + ESLint config out of the box) rather than the bare `minimal` template, then stripped out all template-showcase content (`TemplateMenu`, `CodePanel`, `ColorPicker`, `AppLogo` components, and their SEO/marketing copy in `app.vue`/`index.vue`) to leave a clean slate.
+- The `ui` template defaults to pnpm; switched to npm (removed `pnpm-lock.yaml`, `pnpm-workspace.yaml`, and the `packageManager` field in `package.json`) to match the PRD's `npx`-based command conventions and the available local toolchain.
+- Pinia stores live at `app/stores/` (not root `stores/`) because `@pinia/nuxt` resolves `storesDirs` relative to the Nuxt `srcDir`, which this project set to `app/`.
+- `server/` stays at the repo root (outside `app/`), per Nuxt 4's convention that Nitro server code is never part of `srcDir`.
+
+**Out of scope for this phase:** no Supabase schema/tables, no real Auth0 tenant/application, no auth routes/pages, no article/category data or pages, no composables or stores with actual logic. All of these begin in Phases 2–4.
+
+### Phase 2 — Data Layer (2026-12-15)
+**Goal:** Define the full Supabase schema, seed it with demo content, and give server code a typed, service-role-only client to reach it with.
+
+**Requirements implemented:**
+1. `supabase/schema.sql` creates all 6 tables (`categories`, `articles`, `article_reads`, `bookmarks`, `comments`, `user_subscriptions`) with `uuid` primary keys (`pgcrypto`'s `gen_random_uuid()`), the FKs and unique constraints from the plan (`articles.slug`/`articles.title` unique; `article_reads` and `bookmarks` unique on `(owner_sub|user_sub, article_id)`), and supporting indexes.
+2. Row Level Security is enabled on every table with zero policies — default-deny for the `anon`/`authenticated` roles. The service-role client is the only writer/reader and bypasses RLS entirely; "public browsing" is enforced at the `/api` route layer in later phases, not here.
+3. `check_and_record_read(p_owner_sub, p_article_id, p_limit)` — a `plpgsql` function implementing: free re-reads of already-unlocked articles (checked via the `(owner_sub, article_id)` unique constraint), a limit check against the caller's current `article_reads` count, and an `pg_advisory_xact_lock(hashtextextended(owner_sub, 0))` taken before the count-then-insert so concurrent requests from the same caller can't race past the limit.
+4. `supabase/seed.sql` inserts the 5 locked categories (technology, business, culture, science, security) and 19 articles (4/4/3/4/4 across categories) with unique titles/slugs and Lorem Ipsum teaser/body text, staggered `published_at` dates. Both inserts are idempotent (`ON CONFLICT ... DO NOTHING` on the unique slug columns), safe to re-run.
+5. `server/utils/database.types.ts` hand-authored in the shape of Supabase CLI's generated types (`Tables`/`Views`/`Functions`/`Enums`/`CompositeTypes` under the `public` schema, `Relationships: []` on every table) so it can be swapped for a real generated file later without touching call sites.
+6. `server/utils/supabase.ts` exports `useSupabase()`, a lazily-created, module-scoped singleton `SupabaseClient<Database>` built from `runtimeConfig.supabase.url`/`serviceRoleKey` — server-only, never imported from client code.
+7. `npx nuxi typecheck`, `npx eslint . --fix`, and a dev-server boot smoke test (`curl` → HTTP 200) all stay clean with the new files in place.
+
+**Decisions made during this phase:**
+- Chose an advisory-lock-guarded `plpgsql` function over a bare `SELECT count` + `INSERT`, since the read limit is the feature being demoed and a plain count-then-insert can race under concurrent requests for the same caller.
+- `check_and_record_read` is a plain function (not `SECURITY DEFINER`) — unnecessary here since the only caller is the service-role key, which already bypasses RLS regardless of the function's privileges.
+- Article/category inserts in `seed.sql` resolve `category_id` via a `SELECT ... FROM categories WHERE slug = ...` subquery rather than hardcoded UUIDs, so the seed file has no dependency on IDs generated by a prior run.
+- `article_reads`/`bookmarks`/`comments` cascade-delete when their article is deleted; `articles.category_id` has no explicit `ON DELETE` action since categories are locked and never deleted.
+
+**Out of scope for this phase:** no live Supabase project exists yet — `schema.sql`/`seed.sql` are written correctly per Postgres/Supabase syntax but unverified against a running database (no local `psql`/Docker available in this environment); the user must run both files against a real Supabase project before Phase 6's metering RPC can be exercised end-to-end. No `requireSession`/`requireUser` auth helpers, no `/api` routes, and no pages consuming this data — all begin in Phase 3/4.
