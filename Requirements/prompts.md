@@ -12,3 +12,4 @@ A record of every prompt the user has written in this project's Claude Code sess
 8. [2026-12-16 07:57:30] start phase 4
 9. [2026-12-16 08:03:29] start working on phase 5
 10. [2026-12-16 09:29:21] make a list of tasks I need to complete before deploying this application. Things like provisioning the infrastructure
+11. [2026-12-16 12:05:12] please re-write the README.md file to describe the application and how to deploy it.
