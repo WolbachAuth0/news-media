@@ -35,11 +35,14 @@ export default defineNuxtConfig({
     supabase: {
       url: '',
       serviceRoleKey: ''
+    },
+    public: {
+      anonymousSessions: {
+        domain: '',
+        clientId: '',
+        audience: ''
+      }
     }
-  },
-
-  routeRules: {
-    '/': { prerender: true }
   },
 
   compatibilityDate: '2026-06-30',

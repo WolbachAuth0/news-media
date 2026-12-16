@@ -8,3 +8,7 @@ A record of every prompt the user has written in this project's Claude Code sess
 4. Now build a plan for constructing this website with the requirements listed in the PRD.md file.
 5. Also create a "prompts.md" file in the requirements directory and record every prompt I write in that file.
 6. [2026-12-15 23:09:55] phase 2
+7. [2026-12-16 07:50:17] start phase 3
+8. [2026-12-16 07:57:30] start phase 4
+9. [2026-12-16 08:03:29] start working on phase 5
+10. [2026-12-16 09:29:21] make a list of tasks I need to complete before deploying this application. Things like provisioning the infrastructure

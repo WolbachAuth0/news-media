@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const user = useUser()
+</script>
+
 <template>
   <div class="flex flex-col min-h-screen">
     <UHeader>
@@ -12,6 +16,31 @@
 
       <template #right>
         <UColorModeButton />
+
+        <template v-if="user">
+          <UButton
+            to="/profile"
+            variant="ghost"
+            color="neutral"
+          >
+            {{ user.name ?? user.email ?? 'Profile' }}
+          </UButton>
+          <UButton
+            to="/auth/logout"
+            variant="ghost"
+            color="neutral"
+          >
+            Log out
+          </UButton>
+        </template>
+        <UButton
+          v-else
+          to="/auth/login"
+          variant="ghost"
+          color="neutral"
+        >
+          Log in
+        </UButton>
       </template>
     </UHeader>
 
