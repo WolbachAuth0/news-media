@@ -51,6 +51,15 @@ const accountItems = computed(() => [
         >
           About
         </UButton>
+
+        <UButton
+          to="https://github.com/WolbachAuth0/news-media"
+          target="_blank"
+          icon="i-simple-icons-github"
+          aria-label="GitHub"
+          color="neutral"
+          variant="ghost"
+        />
         <UColorModeButton />
 
         <UDropdownMenu
