@@ -1,4 +1,4 @@
--- The Signal0 — database schema
+-- The Signal — database schema
 -- RLS is enabled on every table with zero policies (default-deny for anon/authenticated).
 -- All reads and writes go through the server-only service-role Supabase client
 -- (server/utils/supabase.ts), which bypasses RLS entirely. "Public browsing" is an

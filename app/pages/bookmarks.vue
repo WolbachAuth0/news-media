@@ -15,7 +15,7 @@ onMounted(() => {
 })
 
 useSeoMeta({
-  title: 'Your bookmarks — The Signal0'
+  title: 'Your bookmarks — The Signal'
 })
 </script>
 

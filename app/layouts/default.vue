@@ -6,15 +6,23 @@ onMounted(() => {
   ensureReadingStatus()
 })
 
-const accountItems = computed(() => [
-  [
-    { label: 'Bookmarks', icon: 'i-lucide-bookmark', to: '/bookmarks' },
-    { label: 'Profile', icon: 'i-lucide-user', to: '/profile' }
-  ],
-  [
-    { label: 'Log out', icon: 'i-lucide-log-out', to: '/auth/logout' }
-  ]
-])
+const accountItems = computed(() => (user.value
+  ? [
+      [
+        { label: 'Bookmarks', icon: 'i-lucide-bookmark', to: '/bookmarks' },
+        { label: 'Profile', icon: 'i-lucide-user', to: '/profile' },
+        { label: 'Token Inspector', icon: 'i-lucide-bug-play', to: '/inspector' }
+      ],
+      [
+        { label: 'Log out', icon: 'i-lucide-log-out', to: '/auth/logout' }
+      ]
+    ]
+  : [
+      [
+        { label: 'Log in', icon: 'i-lucide-log-in', to: '/auth/login' },
+        { label: 'Token Inspector', icon: 'i-lucide-bug-play', to: '/inspector' }
+      ]
+    ]))
 </script>
 
 <template>
@@ -23,9 +31,14 @@ const accountItems = computed(() => [
       <template #left>
         <NuxtLink
           to="/"
-          class="text-xl font-bold tracking-tight text-highlighted"
+          class="flex items-center gap-2 text-xl font-bold tracking-tight text-highlighted"
         >
-          The Signal0
+          <img
+            src="~/assets/the-signal.svg"
+            alt=""
+            class="size-8"
+          >
+          The Signal
         </NuxtLink>
       </template>
 
@@ -36,7 +49,7 @@ const accountItems = computed(() => [
       <template #right>
         <UBadge
           v-if="readingStatus"
-          color="info"
+          :color="readingStatus.subscribed || readingStatus.remaining > 0 ? 'success' : 'error'"
           variant="subtle"
           class="hidden sm:inline-flex"
         >
@@ -62,26 +75,15 @@ const accountItems = computed(() => [
         />
         <UColorModeButton />
 
-        <UDropdownMenu
-          v-if="user"
-          :items="accountItems"
-        >
+        <UDropdownMenu :items="accountItems">
           <UButton
             variant="ghost"
             color="neutral"
             trailing-icon="i-lucide-chevron-down"
           >
-            {{ user.name ?? user.email ?? 'Account' }}
+            {{ user?.name ?? user?.email ?? 'Guest' }}
           </UButton>
         </UDropdownMenu>
-        <UButton
-          v-else
-          to="/auth/login"
-          variant="ghost"
-          color="neutral"
-        >
-          Log in
-        </UButton>
       </template>
 
       <template #body>
@@ -116,7 +118,7 @@ const accountItems = computed(() => [
     <UFooter :ui="{ root: 'border-t border-muted' }">
       <template #left>
         <p class="text-sm text-muted">
-          © {{ new Date().getFullYear() }} The Signal0 — an Auth0 demo application.
+          © {{ new Date().getFullYear() }} The Signal — an Auth0 demo application.
         </p>
       </template>
     </UFooter>

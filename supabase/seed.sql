@@ -1,4 +1,4 @@
--- The Signal0 — seed data
+-- The Signal — seed data
 -- Idempotent: safe to re-run via ON CONFLICT DO NOTHING on the unique slug columns.
 -- Article bodies are Lorem Ipsum placeholder text; only titles, slugs, and ids are
 -- unique/meaningful, per the PRD (this is a demo, not real editorial content).

@@ -10,7 +10,7 @@ const { data: articles } = await useFetch<ArticleSummary[]>('/api/articles', {
 const categoryName = computed(() => articles.value?.[0]?.category?.name ?? slug)
 
 useSeoMeta({
-  title: () => `${categoryName.value} — The Signal0`
+  title: () => `${categoryName.value} — The Signal`
 })
 </script>
 

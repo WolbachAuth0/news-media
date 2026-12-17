@@ -1,5 +1,5 @@
 # Product Requirements Document (PRD)
-## Project Name: The Signal0 — Online Magazine Auth0 Demo Web Application
+## Project Name: The Signal — Online Magazine Auth0 Demo Web Application
 ## Version: 1.0.0 (living document, updated per implementation phase)
 
 ---
@@ -18,7 +18,7 @@ app demonstrates doing it natively on Auth0: anonymous visitors are still real, 
 than anonymous blobs of client-side state, so the metering survives page reloads and cleanly hands off to a real account on login.
 
 ### 1.2 Product Vision
-**The Signal0** is a Wired-style online magazine organized into five fixed sections: **Technology, Business, Culture, Science, and
+**The Signal** is a Wired-style online magazine organized into five fixed sections: **Technology, Business, Culture, Science, and
 Security**. Articles are populated with Lorem Ipsum body text (unique, realistic-looking titles and unique IDs stand in for real
 editorial content, since this is a demo, not a real publication). Visitors can browse headlines and category pages with zero
 friction, but reading an article's full body is a metered action: anonymous guests get 2 free reads, logged-in readers get 5, and a
@@ -344,3 +344,36 @@ title, and a unique ID.
 - `decodeJwtPayload` was kept local to `profile.vue` rather than extracted to a shared composable/util, since it has exactly one consumer — consistent with this project's "no premature abstraction" convention.
 
 **Out of scope for this phase:** full authenticated visual verification (seeing real token content rendered and successfully refreshed) requires an interactive login, the same limitation noted for every other authenticated flow in this project — verified here only on the page's gating behavior (unauthenticated redirect) and that the new module/build doesn't break any other route. No anonymous-guest token inspection, per the scoping decision above.
+
+### Addendum — Token Inspector moved to a standalone `/inspector` route (2026-12-17)
+**Goal:** Supersede the placement decision above. The token inspector should be demoable at any point in a user journey — including before login, as an anonymous guest — not just after signing in. This requires its own unauthenticated route and a reusable component, rather than living inside the auth-gated `/profile` page.
+
+**Requirements implemented:**
+1. `app/pages/profile.vue` reverted to its pre-addendum form — the `UPageCard title="Token Inspector"`, `decodeJwtPayload`, the two decoded `computed`s, and the `idToken`/`accessToken`/`refresh`/`pending` additions were all removed. The page is back to the plain bearer-token round-trip check it had before Phase 11.
+2. New `app/components/TokenInspector.vue` — a standalone component that fetches and displays the current session's tokens. It branches on `useUser()`: logged-in users hit `/api/auth/token` (still returns `idToken` from the prior addendum) and get both raw/decoded ID and Access Token cards; anonymous guests call `useAnonymousSession().getAccessToken()` directly and only see an Access Token card (no ID Token card renders at all, since anonymous sessions never carry one — the `UCard v-if="idToken"` guard handles this rather than a separate copy explaining the absence). Token fetching runs client-only (`onMounted`), consistent with this project's established constraint that cookie-session and anonymous-session reads can't happen during SSR. Failures render via `AppStateMessage` (`variant="error"`), matching the project's established error-handling convention rather than introducing a toast.
+3. New `app/pages/inspector.vue` — a thin, deliberately **unguarded** page (no `definePageMeta` middleware) at `/inspector` that renders `<TokenInspector />`.
+4. `app/layouts/default.vue`'s account dropdown is now always rendered, for both guests and logged-in users — the previous `v-else` plain "Log in" `UButton` was removed. `accountItems` branches on `user.value`: logged-in gets `[[Bookmarks, Profile, Token Inspector], [Log out]]`; guest gets `[[Log in, Token Inspector]]`. The trigger button label falls back to `'Guest'` when logged out (previously there was no trigger at all for guests).
+5. `npx nuxi typecheck` and `npx eslint . --fix` both clean. Live-verified: `curl /inspector` returns `200` unauthenticated (no redirect), `curl /profile` still `302`s to `/auth/login?returnTo=/profile` (confirms the revert didn't change that page's gating), and the server-rendered homepage/inspector HTML shows the dropdown trigger's `'Guest'` fallback label in the logged-out markup.
+
+**Decisions made during this phase:**
+- This entry supersedes the prior "Token Inspector on the profile page" addendum rather than editing it — PRD.md's established convention is purely additive/append-only, so that entry is left as a historical record of the superseded design.
+- `decodeJwtPayload` now lives inside `TokenInspector.vue` rather than becoming a shared util — it still has exactly one consumer, just a different one, consistent with the "no premature abstraction" convention applied the first time.
+- Anonymous guests only ever see an access token, never an ID token — this mirrors `useAuthToken.ts`'s existing bridging logic and the sibling `web-store` demo's `/debug` reference implementation, and is a real protocol constraint (Auth0 anonymous sessions don't issue ID tokens), not a scoping shortcut.
+
+**Out of scope for this phase:** full visual verification of both the guest and logged-in token-fetch paths (seeing real decoded token content for each) requires interactive browser sessions in both states, the same limitation noted for every other authenticated/anonymous flow in this project — verified here only via typecheck, lint, and route-level `curl` checks (status codes and SSR'd trigger-label markup).
+
+### Addendum — Renamed "The Signal0" back to "The Signal" (2026-12-17)
+**Goal:** Revert the app's display name from "The Signal0" (adopted early in the build to "match the Auth0 theme," per the original Section 1.2 decision) back to "The Signal," per explicit instruction.
+
+**Requirements implemented:**
+1. The Project Name header and Product Vision (Section 1.2) above were updated in place to "The Signal" — these are current-state product description, not phase-history log entries, so they were edited directly rather than superseded via an addendum.
+2. All user-facing strings renamed: page `<title>`s and `useSeoMeta` calls (`about.vue`, `profile.vue`, `bookmarks.vue`, `inspector.vue`, `articles/[slug].vue`, `category/[slug].vue`), the header logo text and footer copyright in `app/layouts/default.vue`, and the `about.vue` page body copy (4 prose mentions).
+3. Non-UI identifiers referencing the old name were also renamed for consistency: the `README.md`/`README-auth0-setup.md` titles, the `supabase/schema.sql`/`seed.sql` header comments, the example API audience URLs in `.env.example` (`NUXT_AUTH0_AUDIENCE`/`NUXT_PUBLIC_ANONYMOUS_SESSIONS_AUDIENCE`), and the `CONVERTED_FROM_ANON_ID_CLAIM` custom-claim namespace URL in `server/utils/auth.ts` plus its three mirrored mentions in `README-auth0-setup.md`'s post-login Action script — all changed from `the-signal0.example.com` to `the-signal.example.com`.
+4. `npx nuxi typecheck` and `npx eslint . --fix` both clean.
+
+**Decisions made during this phase:**
+- Phase-history log entries that happen to quote the old name as part of documenting what was actually implemented at the time (e.g. the Phase 1 and Phase 10 entries above) were left untouched, consistent with this document's append-only convention for the build log — this addendum supersedes them rather than rewriting history.
+- The actual local `.env` was not touched (and didn't need to be — its real Auth0 API audience is already `https://the-signal/api`, never `the-signal0`); only the `.env.example` template's illustrative placeholder domain was renamed. The `CONVERTED_FROM_ANON_ID_CLAIM` custom-claim namespace is an arbitrary URI Auth0 recommends be self-owned, not a value required to match the API audience, so the two never needed to agree in the first place.
+- If a post-login Action was already deployed in the Auth0 Dashboard per `README-auth0-setup.md`'s Phase 10 instructions using the old `the-signal0.example.com` claim URL, it must be manually updated to the new `the-signal.example.com` URL to keep matching `CONVERTED_FROM_ANON_ID_CLAIM` — same category of manual-dashboard-step caveat already called out for that Action's initial deployment.
+
+**Out of scope for this phase:** `package.json`'s `name` field (`news-media`) was left as-is — it's the repository/npm package identifier, unrelated to the product's display name. `Requirements/prompts.md` (a verbatim, timestamped log of user prompts) was also left untouched, since it's a historical record of what was actually asked, not product documentation.

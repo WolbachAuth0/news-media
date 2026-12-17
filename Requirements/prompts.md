@@ -37,3 +37,9 @@ A record of every prompt the user has written in this project's Claude Code sess
 33. [2026-12-16 22:20:42] okay. phase 11
 34. [2026-12-17 12:52:06] As part of the demo, I want to be able to display the id and access tokens which are issued at any point during a user journey. There is another nuxt application (web-store) in the relative directory ../web-store which has a "token inspector" in it. Read the PRD.md file in the ../web-store directory and extract the token-inspector requirements from that. Then construct a plan to implement the token inspector component into The Signal0 application.
 35. [2026-12-17 12:55:08] Add the token inspection logic and views to the user profile page.
+36. [2026-12-17 13:09:04] I changed my mind. Make the token inspector it's own component and make it available from the navbar dropdown - even to un-authenticated users. call the component /inspector
+37. [2026-12-17 13:25:21] Ensure that  the spotlight and spotlight-color="secondary" properties are applied to every UPageCard component in the project
+38. [2026-12-17 13:29:15] Add an image or the-signal.svg to the UHeader component of the default layout. Put it just to the left of the "The Signal0" NuxtLink.
+39. [2026-12-17 13:30:10] Add an image or the-signal.svg to the UHeader component of the default layout. Put it just to the left of the "The Signal0" NuxtLink.
+40. [2026-12-17 13:31:27] change the name of the app to "The Signal" from "The Signal0". Update the references accordingly.
+41. [2026-12-17 13:53:33] Is the number of free reads stored in the Nuxt Pinia store, or in the Supabase database?

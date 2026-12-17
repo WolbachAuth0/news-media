@@ -11,7 +11,7 @@ if (!article.value) {
 }
 
 useSeoMeta({
-  title: () => `${article.value?.title} — The Signal0`,
+  title: () => `${article.value?.title} — The Signal`,
   description: () => article.value?.teaser
 })
 
@@ -181,12 +181,15 @@ async function subscribe() {
           >
             Read full article
           </UButton>
-          <span
-            v-if="readingStatus && !readingStatus.subscribed"
-            class="text-sm text-muted"
+
+          <UBadge
+            v-if="readingStatus"
+            :color="readingStatus.subscribed || readingStatus.remaining > 0 ? 'success' : 'error'"
+            variant="subtle"
+            class="hidden sm:inline-flex"
           >
-            {{ readingStatus.remaining }} free read{{ readingStatus.remaining === 1 ? '' : 's' }} left
-          </span>
+            {{ readingStatus.subscribed ? 'Unlimited reads' : `${readingStatus.remaining} free read${readingStatus.remaining === 1 ? '' : 's'} left` }}
+          </UBadge>
         </div>
       </div>
     </UCard>

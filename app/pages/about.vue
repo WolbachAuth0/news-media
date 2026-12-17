@@ -1,22 +1,26 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: 'About — The Signal0',
-  description: 'How The Signal0 demonstrates a metered-paywall funnel built on Auth0.'
+  title: 'About — The Signal',
+  description: 'How The Signal demonstrates a metered-paywall funnel built on Auth0.'
 })
 </script>
 
 <template>
   <UContainer class="py-8">
     <UPageHero
-      title="About The Signal0"
+      title="About The Signal"
       description="A working demo of a metered-paywall online magazine, built to showcase what Auth0 makes possible."
       :ui="{ title: 'text-info-500', description: 'text-info-500' }"
     />
 
     <div class="mx-auto max-w-3xl space-y-8">
-      <UPageCard title="What this app does">
+      <UPageCard
+        title="What this app does"
+        spotlight
+        spotlight-color="secondary"
+      >
         <p class="text-base text-default">
-          The Signal0 is a Wired-style online magazine covering Technology, Business, Culture, Science, and
+          The Signal is a Wired-style online magazine covering Technology, Business, Culture, Science, and
           Security. Anyone can browse every headline and category with zero friction — no account, no login wall.
           Reading an article's full body, though, is a metered action: anonymous visitors get 2 free reads,
           logging in raises that to 5, and a one-click (mocked) "Subscribe" removes the cap entirely. Logged-in
@@ -24,11 +28,15 @@ useSeoMeta({
         </p>
       </UPageCard>
 
-      <UPageCard title="Why identity is the engine, not an afterthought">
+      <UPageCard
+        title="Why identity is the engine, not an afterthought"
+        spotlight
+        spotlight-color="secondary"
+      >
         <p class="mb-3 text-base text-default">
           Most metered paywalls track reads in client-side storage — a cookie or a counter in local storage —
           which resets the moment a visitor clears their browser, switches devices, or opens a private window.
-          The Signal0 instead gives every visitor a real, server-issued identity from the first page load, using
+          The Signal instead gives every visitor a real, server-issued identity from the first page load, using
           Auth0's <strong>Anonymous Sessions</strong>. That guest identity is a genuine OAuth-protected subject,
           not a client-side guess, so the read count survives reloads and new tabs, and every API call —
           anonymous or authenticated — is secured the same way, with a bearer token validated on the server.
@@ -42,7 +50,11 @@ useSeoMeta({
         </p>
       </UPageCard>
 
-      <UPageCard title="The business value of running this on Auth0">
+      <UPageCard
+        title="The business value of running this on Auth0"
+        spotlight
+        spotlight-color="secondary"
+      >
         <ul class="list-disc space-y-2 pl-5 text-base text-default">
           <li>
             <strong>A graduated funnel, out of the box.</strong> Anonymous → registered → subscribed is a
@@ -71,10 +83,14 @@ useSeoMeta({
         </ul>
       </UPageCard>
 
-      <UPageCard title="This is a demo">
+      <UPageCard
+        title="This is a demo"
+        spotlight
+        spotlight-color="secondary"
+      >
         <p class="text-base text-default">
           Articles are Lorem Ipsum, the "Subscribe" action is fully mocked (no payment processor is involved),
-          and the content is not real editorial. The purpose of The Signal0 is to let Auth0 Solutions Engineers,
+          and the content is not real editorial. The purpose of The Signal is to let Auth0 Solutions Engineers,
           Account Executives, and prospective customers see Anonymous Sessions and standard authentication
           working together in a realistic, end-to-end scenario.
         </p>

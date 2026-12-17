@@ -20,7 +20,7 @@ export interface AuthClaims extends JWTPayload {
 // carrying their prior anonymous session's sub so article_reads can be
 // carried over rather than reset. Absent for logins with no prior guest
 // session.
-export const CONVERTED_FROM_ANON_ID_CLAIM = 'https://the-signal0.example.com/converted_from_anon_id'
+export const CONVERTED_FROM_ANON_ID_CLAIM = 'https://the-signal.example.com/converted_from_anon_id'
 
 export interface SessionClaims extends AuthClaims {
   isAnonymous: boolean

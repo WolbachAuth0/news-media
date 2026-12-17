@@ -1,4 +1,4 @@
-# Auth0 tenant setup for The Signal0
+# Auth0 tenant setup for The Signal
 
 This app needs two Auth0 applications and one custom API, plus one feature
 flag that **cannot be self-serviced** — see "Known blocker" below before
@@ -7,7 +7,7 @@ spending time debugging a 403 from `/anonymous/token`.
 ## 1. Custom API (resource server)
 
 Create an API in the Auth0 Dashboard (Applications → APIs) with an identifier
-of your choosing, e.g. `https://the-signal0.example.com/api`. This is the
+of your choosing, e.g. `https://the-signal.example.com/api`. This is the
 `audience` used both for standard bearer-token validation (`NUXT_AUTH0_AUDIENCE`)
 and for Anonymous Sessions access tokens (`NUXT_PUBLIC_ANONYMOUS_SESSIONS_AUDIENCE`)
 — they must be the same identifier, or `requireSession`/`requireUser`'s audience
@@ -84,7 +84,7 @@ Once a guest later logs in, their anonymous `sub`'s `article_reads` rows
 should carry over to their real account rather than resetting. The
 application code for this (`server/utils/reassignOwner.ts`,
 `server/api/auth/reassign.post.ts`, `app/plugins/reassign-owner.client.ts`)
-is complete and reads a custom claim, `https://the-signal0.example.com/converted_from_anon_id`
+is complete and reads a custom claim, `https://the-signal.example.com/converted_from_anon_id`
 (`CONVERTED_FROM_ANON_ID_CLAIM` in `server/utils/auth.ts`), off the caller's
 own access token — but **setting that claim requires a post-login Action
 deployed in the Auth0 Dashboard**, which is not something this codebase can
@@ -99,7 +99,7 @@ linking step:
 exports.onExecutePostLogin = async (event, api) => {
   const anonId = event.anonymous_session?.user_id ?? event.anonymous_session?.metadata?.anon_id
   if (anonId) {
-    api.accessToken.setCustomClaim('https://the-signal0.example.com/converted_from_anon_id', anonId)
+    api.accessToken.setCustomClaim('https://the-signal.example.com/converted_from_anon_id', anonId)
   }
 }
 ```

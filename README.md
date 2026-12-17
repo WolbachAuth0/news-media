@@ -1,4 +1,4 @@
-# The Signal0
+# The Signal
 
 A Wired-style online magazine built to demonstrate Auth0's **Anonymous Sessions**
 and standard authentication powering a graduated, metered-paywall reading
