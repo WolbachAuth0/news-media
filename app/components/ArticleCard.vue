@@ -9,6 +9,8 @@ defineProps<{
     :to="`/articles/${article.slug}`"
     :title="article.title"
     :description="article.teaser"
+    spotlight
+    spotlight-color="secondary"
   >
     <template #footer>
       <div class="flex items-center justify-between text-sm text-muted">
