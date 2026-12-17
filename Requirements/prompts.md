@@ -35,3 +35,5 @@ A record of every prompt the user has written in this project's Claude Code sess
 31. [2026-12-16 22:11:57] implement phase 11
 32. [2026-12-16 22:17:19] before continuing with phase 11, first finish phase 10
 33. [2026-12-16 22:20:42] okay. phase 11
+34. [2026-12-17 12:52:06] As part of the demo, I want to be able to display the id and access tokens which are issued at any point during a user journey. There is another nuxt application (web-store) in the relative directory ../web-store which has a "token inspector" in it. Read the PRD.md file in the ../web-store directory and extract the token-inspector requirements from that. Then construct a plan to implement the token inspector component into The Signal0 application.
+35. [2026-12-17 12:55:08] Add the token inspection logic and views to the user profile page.

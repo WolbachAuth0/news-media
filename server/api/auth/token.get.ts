@@ -8,5 +8,5 @@ export default defineEventHandler(async (event) => {
 
   const { accessToken } = await auth0.getAccessToken()
 
-  return { accessToken }
+  return { accessToken, idToken: session.idToken }
 })

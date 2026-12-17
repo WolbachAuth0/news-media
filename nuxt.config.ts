@@ -4,7 +4,8 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/ui',
     '@pinia/nuxt',
-    '@auth0/auth0-nuxt'
+    '@auth0/auth0-nuxt',
+    'nuxt-shiki'
   ],
 
   devtools: {
@@ -56,6 +57,16 @@ export default defineNuxtConfig({
       stylistic: {
         commaDangle: 'never',
         braceStyle: '1tbs'
+      }
+    }
+  },
+
+  shiki: {
+    bundledThemes: ['github-light', 'github-dark'],
+    highlightOptions: {
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark'
       }
     }
   }

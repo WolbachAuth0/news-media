@@ -26,6 +26,7 @@
     "@supabase/supabase-js": "^2.120.1",
     "jose": "^6.3.1",
     "nuxt": "^4.7.1",
+    "nuxt-shiki": "^0.3.2",
     "pinia": "^4.1.0",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
