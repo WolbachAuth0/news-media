@@ -26,19 +26,16 @@ useSeoMeta({
       :ui="{ title: 'text-info-500' }"
     />
 
-    <div
+    <AppStateMessage
       v-if="!store.loaded"
-      class="py-12 text-center text-muted"
-    >
-      Loading…
-    </div>
+      variant="loading"
+      message="Loading…"
+    />
 
-    <div
+    <AppStateMessage
       v-else-if="store.bookmarks.length === 0"
-      class="py-12 text-center text-muted"
-    >
-      No bookmarks yet. Browse articles and tap the bookmark icon to save one.
-    </div>
+      message="No bookmarks yet. Browse articles and tap the bookmark icon to save one."
+    />
 
     <ul
       v-else

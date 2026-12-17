@@ -71,12 +71,11 @@ async function submit() {
       >
         {{ user ? 'Post comment' : 'Log in to comment' }}
       </UButton>
-      <span
+      <AppStateMessage
         v-if="error"
-        class="text-sm text-error"
-      >
-        Something went wrong posting your comment. Please try again.
-      </span>
+        variant="error"
+        message="Something went wrong posting your comment. Please try again."
+      />
     </div>
   </form>
 </template>

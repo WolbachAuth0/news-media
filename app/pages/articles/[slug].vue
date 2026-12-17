@@ -16,25 +16,30 @@ useSeoMeta({
 })
 
 const { getAccessToken } = useAuthToken()
+const user = useUser()
+const router = useRouter()
+const { status: readingStatus, ensure: ensureReadingStatus, refresh: refreshReadingStatus } = useReadingStatus()
 
 const body = ref<string | null>(null)
 const blockedTier = ref<ReadTier | null>(null)
-const readingStatus = ref<ReadingStatus | null>(null)
 const readLoading = ref(false)
 const readError = ref(false)
 const subscribing = ref(false)
 const subscribeError = ref(false)
 
-// Pure status check, safe to run on mount — unlike the read endpoint below,
-// this never records a read.
+const subscribeReturnTo = `/auth/login?returnTo=${encodeURIComponent(`/articles/${slug}?autoSubscribe=1`)}`
+const signupReturnTo = `/auth/signup?returnTo=${encodeURIComponent(`/articles/${slug}`)}`
+
 onMounted(async () => {
-  try {
-    const { accessToken } = await getAccessToken()
-    readingStatus.value = await $fetch<ReadingStatus>('/api/me/reading-status', {
-      headers: { authorization: `Bearer ${accessToken}` }
-    })
-  } catch {
-    // Best-effort — the read button still works without this.
+  // Best-effort — the read button still works without this.
+  await ensureReadingStatus()
+
+  // Lands here after the anonymous-blocked banner's "subscribe" link sends
+  // the reader through login — finish the subscribe they asked for before
+  // logging in, then unlock the article, instead of making them click twice.
+  if (route.query.autoSubscribe === '1' && user.value) {
+    await router.replace({ query: {} })
+    await subscribe()
   }
 })
 
@@ -50,6 +55,7 @@ async function readFullArticle() {
       headers: { authorization: `Bearer ${accessToken}` }
     })
     body.value = result.body
+    await refreshReadingStatus()
   } catch (error) {
     const data = (error as { data?: { data?: ReadLimitReachedData } })?.data?.data
     if (data?.code === 'READ_LIMIT_REACHED') {
@@ -75,6 +81,7 @@ async function subscribe() {
       method: 'POST',
       headers: { authorization: `Bearer ${accessToken}` }
     })
+    await refreshReadingStatus()
     await readFullArticle()
   } catch {
     subscribeError.value = true
@@ -122,15 +129,20 @@ async function subscribe() {
           color="info"
           variant="subtle"
           title="You've used your free reads"
-          description="Log in to unlock more articles."
         >
-          <template #actions>
-            <UButton
+          <template #description>
+            <ULink
+              :to="signupReturnTo"
+              class="underline font-medium"
+            >Sign up</ULink>,
+            <ULink
+              :to="subscribeReturnTo"
+              class="underline font-medium"
+            >subscribe</ULink> or
+            <ULink
               :to="`/auth/login?returnTo=/articles/${slug}`"
-              color="info"
-            >
-              Log in
-            </UButton>
+              class="underline font-medium"
+            >login</ULink> to continue reading.
           </template>
         </UAlert>
 
@@ -152,12 +164,11 @@ async function subscribe() {
           </template>
         </UAlert>
 
-        <p
+        <AppStateMessage
           v-else-if="readError"
-          class="text-sm text-error"
-        >
-          Something went wrong loading this article. Please try again.
-        </p>
+          variant="error"
+          message="Something went wrong loading this article. Please try again."
+        />
 
         <div
           v-else

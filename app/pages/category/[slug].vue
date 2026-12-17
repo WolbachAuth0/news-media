@@ -21,8 +21,6 @@ useSeoMeta({
       :ui="{ title: 'text-info-500', description: 'text-info-500' }"
     />
 
-    <CategoryNav class="mb-6" />
-
     <ArticleList :articles="articles ?? []" />
   </UContainer>
 </template>

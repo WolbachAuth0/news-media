@@ -78,11 +78,33 @@ work once the entitlement lands. Until then, `/anonymous/token` will 403
 and the guest-read-metering flow (Phase 6) cannot be exercised end-to-end —
 only the standard-login path can be verified live.
 
-## 5. Post-login reassignment Action (Phase 10, not yet deployed)
+## 5. Post-login reassignment Action (Phase 10)
 
-Once a guest later logs in, their anonymous `sub`'s activity should carry
-over to their real account. This requires a post-login Action deployed in
-the Auth0 Dashboard (not something this codebase can deploy itself) that
-reads `event.anonymous_session.user_id`/`.metadata` and sets a custom claim
-or app-metadata field the app can read after login. Documented here as a
-placeholder — the actual Action script and claim name land with Phase 10.
+Once a guest later logs in, their anonymous `sub`'s `article_reads` rows
+should carry over to their real account rather than resetting. The
+application code for this (`server/utils/reassignOwner.ts`,
+`server/api/auth/reassign.post.ts`, `app/plugins/reassign-owner.client.ts`)
+is complete and reads a custom claim, `https://the-signal0.example.com/converted_from_anon_id`
+(`CONVERTED_FROM_ANON_ID_CLAIM` in `server/utils/auth.ts`), off the caller's
+own access token — but **setting that claim requires a post-login Action
+deployed in the Auth0 Dashboard**, which is not something this codebase can
+do itself (Actions deployment/binding isn't a practical Management API
+operation to script here).
+
+Create a Login Flow Action with roughly this script, and bind it to the
+Login flow (Actions → Flows → Login) **after** any Anonymous Sessions
+linking step:
+
+```js
+exports.onExecutePostLogin = async (event, api) => {
+  const anonId = event.anonymous_session?.user_id ?? event.anonymous_session?.metadata?.anon_id
+  if (anonId) {
+    api.accessToken.setCustomClaim('https://the-signal0.example.com/converted_from_anon_id', anonId)
+  }
+}
+```
+
+Until this Action is deployed, `/api/auth/reassign` will always see the
+claim absent and correctly no-op (`{ reassigned: false }`) — carryover
+code is written to spec and ready to work once the Action lands, same
+treatment as the Anonymous Sessions entitlement blocker above.

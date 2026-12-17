@@ -15,6 +15,13 @@ export interface AuthClaims extends JWTPayload {
   sub: string
 }
 
+// Set by a post-login Action (Dashboard-only, not deployed by this codebase —
+// see README-auth0-setup.md) on the access token of a freshly-logged-in user,
+// carrying their prior anonymous session's sub so article_reads can be
+// carried over rather than reset. Absent for logins with no prior guest
+// session.
+export const CONVERTED_FROM_ANON_ID_CLAIM = 'https://the-signal0.example.com/converted_from_anon_id'
+
 export interface SessionClaims extends AuthClaims {
   isAnonymous: boolean
 }

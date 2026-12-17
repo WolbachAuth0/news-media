@@ -30,3 +30,8 @@ A record of every prompt the user has written in this project's Claude Code sess
 26. [2026-12-16 18:32:38] before we move on to phase 9, look for any outstanding issues I need to fix before moving on.
 27. [2026-12-16 18:42:09] we're going to defer these fixes until the polish phase (phase 11). But make a note now that we'll want to provide a consistent error handling fix during that phase.
 28. [2026-12-16 18:44:02] good job. Implement phase 9 now.
+29. [2026-12-16 19:01:00] When I've exhausted my anonymous free articles, the /articles/[slug].vue component shows a button with "Log in" in the field. There should be text that says, "Sign up, subscribe or login to continue reading". But the "sign up", "subscribe" and "login" should be hyperlinks to the associated places - sign up to sign up with Auth0. Login to login with Auth0 and subscribe to the subscribe endpoint.
+30. [2026-12-16 19:42:23] before we move on to phase 11, add a new page called "about". The About page should be available from the top navbar. The content of the page should describe the functionality of this application and the business value of using the Auth0 experiment center.
+31. [2026-12-16 22:11:57] implement phase 11
+32. [2026-12-16 22:17:19] before continuing with phase 11, first finish phase 10
+33. [2026-12-16 22:20:42] okay. phase 11

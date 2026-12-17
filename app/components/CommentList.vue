@@ -12,6 +12,7 @@ const { data: comments, refresh } = await useFetch<ArticleComment[]>(`/api/artic
 
 const mySub = ref<string | null>(null)
 const deletingId = ref<string | null>(null)
+const deleteError = ref(false)
 
 // Comments are public to view, so we can't rely on the list response to know
 // which ones are "mine" — fetch the caller's verified sub separately,
@@ -34,6 +35,7 @@ onMounted(async () => {
 
 async function deleteComment(id: string) {
   deletingId.value = id
+  deleteError.value = false
 
   try {
     const { accessToken } = await getAccessToken()
@@ -42,6 +44,8 @@ async function deleteComment(id: string) {
       headers: { authorization: `Bearer ${accessToken}` }
     })
     await refresh()
+  } catch {
+    deleteError.value = true
   } finally {
     deletingId.value = null
   }
@@ -53,6 +57,12 @@ async function deleteComment(id: string) {
     <CommentForm
       :slug="slug"
       @posted="refresh"
+    />
+
+    <AppStateMessage
+      v-if="deleteError"
+      variant="error"
+      message="Something went wrong deleting your comment. Please try again."
     />
 
     <ul
@@ -88,11 +98,9 @@ async function deleteComment(id: string) {
         </div>
       </li>
     </ul>
-    <p
+    <AppStateMessage
       v-else
-      class="text-sm text-muted"
-    >
-      No comments yet. Be the first to say something.
-    </p>
+      message="No comments yet. Be the first to say something."
+    />
   </div>
 </template>

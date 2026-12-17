@@ -1,5 +1,20 @@
 <script setup lang="ts">
 const user = useUser()
+const { status: readingStatus, ensure: ensureReadingStatus } = useReadingStatus()
+
+onMounted(() => {
+  ensureReadingStatus()
+})
+
+const accountItems = computed(() => [
+  [
+    { label: 'Bookmarks', icon: 'i-lucide-bookmark', to: '/bookmarks' },
+    { label: 'Profile', icon: 'i-lucide-user', to: '/profile' }
+  ],
+  [
+    { label: 'Log out', icon: 'i-lucide-log-out', to: '/auth/logout' }
+  ]
+])
 </script>
 
 <template>
@@ -14,32 +29,42 @@ const user = useUser()
         </NuxtLink>
       </template>
 
+      <template #default>
+        <CategoryNav />
+      </template>
+
       <template #right>
+        <UBadge
+          v-if="readingStatus"
+          color="info"
+          variant="subtle"
+          class="hidden sm:inline-flex"
+        >
+          {{ readingStatus.subscribed ? 'Unlimited reads' : `${readingStatus.remaining} free read${readingStatus.remaining === 1 ? '' : 's'} left` }}
+        </UBadge>
+
+        <UButton
+          to="/about"
+          variant="ghost"
+          color="neutral"
+          class="hidden lg:inline-flex"
+        >
+          About
+        </UButton>
         <UColorModeButton />
 
-        <template v-if="user">
+        <UDropdownMenu
+          v-if="user"
+          :items="accountItems"
+        >
           <UButton
-            to="/bookmarks"
             variant="ghost"
             color="neutral"
+            trailing-icon="i-lucide-chevron-down"
           >
-            Bookmarks
+            {{ user.name ?? user.email ?? 'Account' }}
           </UButton>
-          <UButton
-            to="/profile"
-            variant="ghost"
-            color="neutral"
-          >
-            {{ user.name ?? user.email ?? 'Profile' }}
-          </UButton>
-          <UButton
-            to="/auth/logout"
-            variant="ghost"
-            color="neutral"
-          >
-            Log out
-          </UButton>
-        </template>
+        </UDropdownMenu>
         <UButton
           v-else
           to="/auth/login"
@@ -48,6 +73,30 @@ const user = useUser()
         >
           Log in
         </UButton>
+      </template>
+
+      <template #body>
+        <div class="flex flex-col gap-6">
+          <CategoryNav />
+
+          <UBadge
+            v-if="readingStatus"
+            color="info"
+            variant="subtle"
+            class="self-start sm:hidden"
+          >
+            {{ readingStatus.subscribed ? 'Unlimited reads' : `${readingStatus.remaining} free read${readingStatus.remaining === 1 ? '' : 's'} left` }}
+          </UBadge>
+
+          <UButton
+            to="/about"
+            variant="ghost"
+            color="neutral"
+            class="lg:hidden self-start"
+          >
+            About
+          </UButton>
+        </div>
       </template>
     </UHeader>
 
