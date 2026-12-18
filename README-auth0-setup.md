@@ -93,18 +93,41 @@ operation to script here).
 
 Create a Login Flow Action with roughly this script, and bind it to the
 Login flow (Actions → Flows → Login) **after** any Anonymous Sessions
-linking step:
+linking step. It sets two independent claims from the same `anonId`: a
+one-shot, namespaced `converted_from_anon_id` (consumed once by
+`/api/auth/reassign` to fix up quota bookkeeping — see §2 of this section)
+and a cumulative, **deliberately non-namespaced** `guest_user_ids` array
+(`GUEST_USER_IDS_CLAIM` in `server/utils/auth.ts`), persisted in the user's
+`app_metadata` and appended to (never overwritten) on every login that
+carries a new guest session — consumed on every request by `/api/me/history`
+(`getGuestUserIds` in `server/utils/auth.ts`) so a user's history spans
+every guest session they've ever had, not just the most recent one:
 
 ```js
 exports.onExecutePostLogin = async (event, api) => {
   const anonId = event.anonymous_session?.user_id ?? event.anonymous_session?.metadata?.anon_id
-  if (anonId) {
-    api.accessToken.setCustomClaim('https://the-signal.example.com/converted_from_anon_id', anonId)
+  if (!anonId) return
+
+  // One-shot — consumed once by /api/auth/reassign to fix up quota bookkeeping.
+  api.accessToken.setCustomClaim('https://the-signal.example.com/converted_from_anon_id', anonId)
+
+  // Cumulative — every guest sub this account has ever been linked to,
+  // consumed by /api/me/history on every request. Deliberately NOT
+  // namespaced — must match GUEST_USER_IDS_CLAIM exactly ('guest_user_ids').
+  const existing = event.user.app_metadata?.guest_user_ids ?? []
+  if (!existing.includes(anonId)) {
+    const guestUserIds = [...existing, anonId]
+    api.user.setAppMetadata('guest_user_ids', guestUserIds)
+    api.accessToken.setCustomClaim('guest_user_ids', guestUserIds)
+  } else {
+    api.accessToken.setCustomClaim('guest_user_ids', existing)
   }
 }
 ```
 
 Until this Action is deployed, `/api/auth/reassign` will always see the
-claim absent and correctly no-op (`{ reassigned: false }`) — carryover
-code is written to spec and ready to work once the Action lands, same
-treatment as the Anonymous Sessions entitlement blocker above.
+`converted_from_anon_id` claim absent and correctly no-op
+(`{ reassigned: false }`), and `/api/me/history` will see `guest_user_ids`
+absent and fall back to matching only the current sub — both written to
+spec and ready to work once the Action lands, same treatment as the
+Anonymous Sessions entitlement blocker above.

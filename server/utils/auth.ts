@@ -22,6 +22,19 @@ export interface AuthClaims extends JWTPayload {
 // session.
 export const CONVERTED_FROM_ANON_ID_CLAIM = 'https://the-signal.example.com/converted_from_anon_id'
 
+// Set by the same post-login Action (Dashboard-only, see README-auth0-setup.md),
+// carrying every anonymous-session sub this account has ever been linked to
+// (accumulated in the user's app_metadata across logins) — consumed by
+// /api/me/history to show reads from every past guest session, not just the
+// current sub. Deliberately non-namespaced (unlike CONVERTED_FROM_ANON_ID_CLAIM
+// above) to match the Action as actually deployed in this tenant.
+export const GUEST_USER_IDS_CLAIM = 'guest_user_ids'
+
+export function getGuestUserIds(claims: AuthClaims): string[] {
+  const value = claims[GUEST_USER_IDS_CLAIM]
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+}
+
 export interface SessionClaims extends AuthClaims {
   isAnonymous: boolean
 }

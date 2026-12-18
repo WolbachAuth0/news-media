@@ -21,3 +21,7 @@ export interface ArticleDetail extends ArticleSummary {
 export interface BookmarkedArticle extends ArticleSummary {
   bookmarked_at: string
 }
+
+export interface ReadArticle extends ArticleSummary {
+  read_at: string
+}

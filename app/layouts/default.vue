@@ -10,6 +10,7 @@ const accountItems = computed(() => (user.value
   ? [
       [
         { label: 'Bookmarks', icon: 'i-lucide-bookmark', to: '/bookmarks' },
+        { label: 'History', icon: 'i-lucide-history', to: '/history' },
         { label: 'Profile', icon: 'i-lucide-user', to: '/profile' },
         { label: 'Token Inspector', icon: 'i-lucide-bug-play', to: '/inspector' }
       ],
@@ -19,6 +20,7 @@ const accountItems = computed(() => (user.value
     ]
   : [
       [
+        { label: 'History', icon: 'i-lucide-history', to: '/history' },
         { label: 'Log in', icon: 'i-lucide-log-in', to: '/auth/login' },
         { label: 'Token Inspector', icon: 'i-lucide-bug-play', to: '/inspector' }
       ]
